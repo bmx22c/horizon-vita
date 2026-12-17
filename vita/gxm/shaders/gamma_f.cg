@@ -1,0 +1,12 @@
+// Legacy Gamma: each channel of the finished frame (world, HUD and menus) raised to uPower,
+// `1 / g` with g from 0.5 to 2 (the console editions' gamma, as Legacy4J draws it). The floor
+// keeps log2 off 0, which an 8-bit channel never needs below 1/255. half (mediump) is ample for
+// an 8-bit target.
+half4 main(
+    float2 vTexcoord : TEXCOORD0,
+    uniform sampler2D uTexture,
+    uniform float uPower) : COLOR
+{
+    half3 colour = max(half3(tex2D(uTexture, vTexcoord).rgb), half3(1.0h / 1024.0h));
+    return half4(pow(colour, half3(uPower)), 1.0h);
+}

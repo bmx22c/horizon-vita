@@ -1,0 +1,20 @@
+// hud.wgsl's glint path over a GUI item, added (`Blend::Add`): vTexcoord.x >= 2 marks a glint
+// vertex, its atlas UV moved right by 2 (an item) or 4 (armour). The item's own alpha masks it
+// (cut below 0.1, as item.fsh); the glint sprite (`uItemRect` or `uArmorRect` in the atlas) repeats
+// along vGlint, times Glint Strength (uGlint.x), squared. Branch-free: Vita3K mishandles texture
+// reads inside a branch.
+half4 main(
+    float2 vTexcoord : TEXCOORD0,
+    float2 vGlint : TEXCOORD1,
+    uniform sampler2D uTexture,
+    uniform float4 uItemRect,
+    uniform float4 uArmorRect,
+    uniform float4 uGlint) : COLOR
+{
+    float armor = step(4.0f, vTexcoord.x);
+    float mask = tex2D(uTexture, vTexcoord - float2(2.0f + 2.0f * armor, 0.0f)).a;
+    float4 rect = lerp(uItemRect, uArmorRect, armor);
+    float2 at = frac(vGlint);
+    float3 g = tex2D(uTexture, rect.xy + at * (rect.zw - rect.xy)).rgb * uGlint.x;
+    return half4(half3(g * g * step(0.1f, mask)), 0.0h);
+}

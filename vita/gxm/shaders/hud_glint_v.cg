@@ -1,0 +1,15 @@
+// An item's enchantment glint in a menu (`RenderPipelines.GLINT` over a GUI item): hud_v plus the
+// vertex's glint coordinates (HudVertex::glint_uv, TEXCOORD1), already scrolled and scaled.
+void main(
+    float2 aPosition,
+    float2 aTexcoord,
+    float2 aGlint,
+    uniform float4 uTransform,
+    out float4 vPosition : POSITION,
+    out float2 vTexcoord : TEXCOORD0,
+    out float2 vGlint : TEXCOORD1)
+{
+    vPosition = float4(aPosition * uTransform.xy + uTransform.zw, 0.0f, 1.0f);
+    vTexcoord = aTexcoord;
+    vGlint = aGlint;
+}

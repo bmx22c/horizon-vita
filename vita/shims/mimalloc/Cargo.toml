@@ -1,0 +1,19 @@
+[package]
+name = "horizon-vita-mimalloc"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "PS Vita stand-in for the mimalloc crate: an arena grown through DMR, managed by sceClibMspace"
+
+[target.'cfg(target_os = "vita")'.dependencies]
+vitasdk-sys = { version = "0.3.3", features = [
+    "SceAppMgr_stub",
+    "SceIofilemgr_stub",
+    "SceKernelThreadMgr_stub",
+    "SceLibKernel_stub",
+    "SceSysmem_stub",
+] }
+
+[lints]
+workspace = true

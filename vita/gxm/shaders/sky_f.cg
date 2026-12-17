@@ -1,0 +1,94 @@
+// Sky (`LevelRenderer.renderSky` in one pass): the fog colour at the horizon rising to the sky
+// colour overhead, the sunrise or sunset glow towards the sun's side, the square sun and moon
+// (30 and 20 blocks wide at 100, their textures from the atlas added on top as vanilla blends
+// them, hidden by rain) and the stars at night.
+// - uSky: sky colour, star brightness.  uFog: fog colour.  uSunrise: colour and strength.
+// - uSun: the sun's direction, how much rain leaves of the sun, moon and stars.
+// - uStars: the star rotation's cosine and sine.
+// - uSunRect, uMoonRect: the sun's and the moon's phase's place in the atlas (u0, v0, u1, v1);
+//   empty without the sprite, which draws a plain square instead.
+// - uClouds: the camera's place on the cloud texture in blocks, drift included and wrapped at
+//   its 3072-block period (x, z), the cloud layer's height above the camera (y), how far clouds
+//   show (w, 0 for none). uCloudColor, uCloudRect: their colour and sprite. Flat clouds as the
+//   Fast option draws them (`CloudRenderer`): 12 blocks a texel, faded out with distance.
+// - uEndRect: `end_sky.png`'s place in the atlas in the End, which draws its sky box instead;
+//   empty elsewhere.
+// float throughout: the ray's length and the star cells need it; the cost is one quad.
+float hash(float3 p)
+{
+    return frac(sin(dot(p, float3(12.9898f, 78.233f, 37.719f))) * 43758.5453f);
+}
+
+// The texel of a celestial square at `d` (none outside it): its sprite spans the square.
+float4 celestial(float3 d, float3 axis, float half_size, float4 rect, sampler2D atlas)
+{
+    float facing = dot(d, axis);
+    if (facing <= 0.0f)
+        return float4(0.0f, 0.0f, 0.0f, 0.0f);
+    float3 side = float3(-axis.y, axis.x, 0.0f);
+    float2 at = float2(d.z, dot(d, side)) / (facing * half_size);
+    if (max(abs(at.x), abs(at.y)) >= 1.0f)
+        return float4(0.0f, 0.0f, 0.0f, 0.0f);
+    if (rect.z <= rect.x)
+        return float4(1.0f, 1.0f, 1.0f, 1.0f);
+    return tex2D(atlas, lerp(rect.xy, rect.zw, at * 0.5f + 0.5f));
+}
+
+half4 main(
+    float3 vRay : TEXCOORD0,
+    uniform float4 uSky,
+    uniform float4 uFog,
+    uniform float4 uSunrise,
+    uniform float4 uSun,
+    uniform float4 uStars,
+    uniform float4 uSunRect,
+    uniform float4 uMoonRect,
+    uniform float4 uClouds,
+    uniform float4 uCloudColor,
+    uniform float4 uCloudRect,
+    uniform float4 uEndRect,
+    uniform sampler2D uTexture) : COLOR
+{
+    float3 d = normalize(vRay);
+    // The sky disc above, the fog band at the horizon.
+    float rise = saturate(d.y * 2.5f + 0.05f);
+    float3 colour = lerp(uFog.rgb, uSky.rgb, rise * rise * (3.0f - 2.0f * rise));
+    // The sunrise fan: strongest at the horizon on the sun's side.
+    float towards = saturate(d.x * (uSun.x < 0.0f ? -1.0f : 1.0f));
+    float glow = uSunrise.a * towards * towards * saturate(1.0f - abs(d.y) * 2.2f);
+    colour = lerp(colour, uSunrise.rgb, glow);
+    float visible = uSun.w;
+    // The sun, and the moon opposite: added (SRC_ALPHA, ONE).
+    float3 sun = uSun.xyz;
+    float4 s = celestial(d, sun, 0.3f, uSunRect, uTexture);
+    colour += s.rgb * s.a * visible;
+    float4 m = celestial(d, -sun, 0.2f, uMoonRect, uTexture);
+    colour += m.rgb * m.a * visible;
+    // Stars: a few cells of a fine grid on the rotating sky, above the horizon.
+    if (uSky.a > 0.0f && d.y > 0.0f) {
+        // Into the sky's own frame (the inverse of its turn), so the stars move with the sun.
+        float3 r = float3(d.x * uStars.x + d.y * uStars.y, d.y * uStars.x - d.x * uStars.y, d.z);
+        float3 cell = floor(r * 90.0f);
+        float star = step(0.9965f, hash(cell));
+        colour += star * uSky.a * visible * 0.8f;
+    }
+    // Without a branch: Vita3K read the sample inside one wrong, and the layer covered the sky.
+    float up = max(d.y, 0.001f);
+    float t = uClouds.y / up;
+    float2 at = frac((uClouds.xz + d.xz * t) * (1.0f / 3072.0f));
+    float4 cloud = tex2D(uTexture, lerp(uCloudRect.xy, uCloudRect.zw, at));
+    // clouds.png: white where a cloud is, transparent black elsewhere.
+    float shown = step(0.0f, d.y - 0.001f) * step(0.0f, t) * step(0.5f, cloud.a * cloud.r)
+        * step(uCloudRect.x, uCloudRect.z - 0.0001f) * saturate(1.0f - t / max(uClouds.w, 1.0f))
+        * step(0.5f, uClouds.w);
+    colour = lerp(colour, uCloudColor.rgb, uCloudColor.a * shown);
+    // The End (uEndRect set): `end_sky.png` 16 times across each face of the sky box, times
+    // #282828 (`SkyRenderer.renderEndSky`), in place of everything above. Read whatever the
+    // dimension, without a branch, as the clouds.
+    float3 a = abs(d);
+    float2 face = a.x >= a.y && a.x >= a.z ? d.yz / a.x : (a.y >= a.z ? d.xz / a.y : d.xy / a.z);
+    float2 tile = frac((face * 0.5f + 0.5f) * 16.0f);
+    float3 end = tex2D(uTexture, lerp(uEndRect.xy, uEndRect.zw, tile)).rgb * (40.0f / 255.0f);
+    colour = lerp(colour, end, step(uEndRect.x + 0.00001f, uEndRect.z));
+    return half4(half3(saturate(colour)), 1.0h);
+}

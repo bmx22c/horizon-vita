@@ -1,0 +1,18 @@
+// The 2D overlay (HUD, menus, text), drawn straight from Horizon's HudVertex in GUI pixels.
+// - Position: float. GUI pixels times the GUI scale need exact pixel placement for crisp text.
+// - Texture coordinates: float at full precision (TEXCOORD0): the HUD atlas can exceed 2048 texels.
+// - Colour: 8-bit in the vertex, through COLOR.
+// uTransform = (2 * scale / 960, -2 * scale / 544, -1, 1): GUI pixels to clip space, y down.
+void main(
+    float2 aPosition,
+    float2 aTexcoord,
+    float4 aColor,
+    uniform float4 uTransform,
+    out float4 vPosition : POSITION,
+    out float2 vTexcoord : TEXCOORD0,
+    out float4 vColor : COLOR)
+{
+    vPosition = float4(aPosition * uTransform.xy + uTransform.zw, 0.0f, 1.0f);
+    vTexcoord = aTexcoord;
+    vColor = aColor;
+}

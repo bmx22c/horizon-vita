@@ -1,0 +1,16 @@
+// Enchantment glint (`RenderPipelines.GLINT`) over an item or armour, at the depth its quad drew
+// (`DepthTest::Equal`): `enchanted_glint_item`'s sprite repeated along the scrolled glint
+// coordinates (`vTexcoord`, a quarter of them: up to four repeats from the quad's corner), its
+// colour times Glint Strength, squared (the source scaled by itself), added (`Blend::Add`).
+// - uGlintRect: the sprite's place in the atlas. uGlint.x: Glint Strength.
+half4 main(
+    float2 vTexcoord : TEXCOORD0,
+    float vFog : TEXCOORD1,
+    uniform sampler2D uTexture,
+    uniform float4 uGlintRect,
+    uniform float4 uGlint) : COLOR
+{
+    float2 at = frac(vTexcoord * 4.0f);
+    float3 g = tex2D(uTexture, uGlintRect.xy + at * (uGlintRect.zw - uGlintRect.xy)).rgb * uGlint.x;
+    return half4(half3(g * g * (1.0f - vFog)), 1.0h);
+}

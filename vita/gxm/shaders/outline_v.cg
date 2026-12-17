@@ -1,0 +1,20 @@
+// The glowing entities' outline (`LevelRenderer.entityOutlineTarget`, `entity_outline.json`):
+// their quads (`lean_terrain::entity_quads`, camera-relative, team colour in the vertex colour)
+// moved `uShift` across the screen in clip space, so the silhouette drawn around the stencil
+// `outline_f.cg`'s first pass marked becomes a ring of that width.
+void main(
+    float4 aPosition,
+    float2 aTexcoord,
+    float4 aColor,
+    uniform float4x4 uMatrix,
+    uniform float2 uShift,
+    out float4 vPosition : POSITION,
+    out float2 vTexcoord : TEXCOORD0,
+    out float4 vColor : COLOR)
+{
+    float3 p = aPosition.xyz * (1.0f / 256.0f);
+    float4 clip = mul(float4(p, 1.0f), uMatrix);
+    vPosition = float4(clip.xy + uShift * clip.w, clip.zw);
+    vTexcoord = aTexcoord;
+    vColor = aColor;
+}

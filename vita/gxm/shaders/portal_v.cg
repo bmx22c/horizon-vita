@@ -1,0 +1,53 @@
+// End portals and gateways: `entity_v.cg` (the same inputs and uniforms, which the pipeline
+// binds) and the clip position again in `vScreen`, which `portal_f.cg` projects its starfield
+// with, as `rendertype_end_portal` projects its textures on the screen.
+// From `entity_v.cg`: the terrain's vertex (`terrain_v.cg`) plus vanilla's OverlayTexture,
+// the hurt red and the white flash (`entity.fsh`: `mix(overlayColor.rgb, color.rgb,
+// overlayColor.a)` before the lightmap).
+// - w: the light (sky * 16 + block) in bits 0..8; the overlay's share (1 - its alpha) in 63rds in
+//   bits 8..14; bit 14 picks white over red.
+// - The overlay's share comes off the vertex colour and its colour times the light goes to
+//   `vOverlay`, which the fragment adds to the textured colour.
+void main(
+    float4 aPosition,
+    float2 aTexcoord,
+    float4 aColor,
+    uniform float4x4 uMatrix,
+    uniform float3 uOffset,
+    uniform float4 uLight,
+    uniform float4 uEffects,
+    out float4 vPosition : POSITION,
+    out float2 vTexcoord : TEXCOORD0,
+    out float4 vColor : COLOR,
+    out float vFog : TEXCOORD1,
+    out float3 vOverlay : TEXCOORD2,
+    out float4 vScreen : TEXCOORD3)
+{
+    float3 p = aPosition.xyz * (1.0f / 256.0f) + uOffset;
+    vPosition = mul(float4(p, 1.0f), uMatrix);
+    float overlay = floor(aPosition.w * (1.0f / 256.0f));
+    float lightLevels = aPosition.w - overlay * 256.0f;
+    float white = floor(overlay * (1.0f / 64.0f));
+    float share = (overlay - white * 64.0f) * (1.0f / 63.0f);
+    float sky = floor(lightLevels * (1.0f / 16.0f));
+    float block = lightLevels - sky * 16.0f;
+    float level = max(max(sky - uLight.x, 0.0f), block) * (1.0f / 15.0f);
+    float b = level / (4.0f - 3.0f * level);
+    // `lightmap.fsh`'s order: the dimension's ambient light (`uEffects.z`, the luminance of its
+    // `ambient_light_color`) under the light, then night vision (`uEffects.x`), which scales the
+    // colour until its brightest channel is 1 (full brightness for the grey light), then the
+    // darkness effect's pulse (`uEffects.y`) taken off, then the Brightness option, then the
+    // final mix towards 0.75. Brightness after the ambient light is what lifts the darkest
+    // places, as in vanilla.
+    b = uEffects.z + (1.0f - uEffects.z) * b;
+    b = max(lerp(b, 1.0f, uEffects.x) - uEffects.y, 0.0f);
+    float inverse = 1.0f - b;
+    // The Brightness option (`uLight.w`, Moody 0 to Bright 1): `LightTexture`'s notGamma mix.
+    b = lerp(b, 1.0f - inverse * inverse * inverse * inverse, uLight.w);
+    b = lerp(b, 0.75f, 0.04f);
+    vColor = float4(aColor.rgb * ((1.0f - share) * b), aColor.a);
+    vOverlay = float3(1.0f, white, white) * (share * b);
+    vTexcoord = aTexcoord;
+    vFog = saturate((length(p) - uLight.y) / (uLight.z - uLight.y));
+    vScreen = vPosition;
+}

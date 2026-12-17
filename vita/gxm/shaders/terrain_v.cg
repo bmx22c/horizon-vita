@@ -1,0 +1,49 @@
+// Terrain (`lean_terrain::LeanVertex`): 16-bit section positions with the light in w, atlas UVs,
+// RGBA (tint times shade).
+// - Position: float. S16 arrives as whole numbers; 1/256 block steps, then the section's offset
+//   from the camera, so world coordinates never reach the GPU and stay precise far from spawn.
+// - Light: vanilla's lightmap curve (`LightTexture`) on smooth lighting's quarter levels, the
+//   brighter of block light and sky light dimmed by the sky darkening (`uLight.x`, 0 by day to 11
+//   at night), at the default gamma.
+// - Effects: night vision, the darkness effect's pulse, the ambient light (`uEffects.x`, `.y`, `.z`).
+// - Fog: linear in distance from `uLight.y` to `uLight.z`, faded to the sky colour in the fragment.
+void main(
+    float4 aPosition,
+    float2 aTexcoord,
+    float4 aColor,
+    uniform float4x4 uMatrix,
+    uniform float3 uOffset,
+    uniform float4 uLight,
+    uniform float4 uEffects,
+    out float4 vPosition : POSITION,
+    out float2 vTexcoord : TEXCOORD0,
+    out float4 vColor : COLOR,
+    out float vFog : TEXCOORD1)
+{
+    float3 p = aPosition.xyz * (1.0f / 256.0f) + uOffset;
+    // uMatrix arrives column-major (glam's layout): Cg reads it as its transpose, so the row-vector
+    // product is the usual matrix * column vector.
+    vPosition = mul(float4(p, 1.0f), uMatrix);
+    // w: four sky levels' sum times 64 plus four block levels' sum (smooth lighting's samples),
+    // so each level arrives in quarters and the corners blend across the face.
+    float skySum = floor(aPosition.w * (1.0f / 64.0f));
+    float sky = skySum * 0.25f;
+    float block = (aPosition.w - skySum * 64.0f) * 0.25f;
+    float level = max(max(sky - uLight.x, 0.0f), block) * (1.0f / 15.0f);
+    float b = level / (4.0f - 3.0f * level);
+    // `lightmap.fsh`'s order: the dimension's ambient light (`uEffects.z`, the luminance of its
+    // `ambient_light_color`) under the light, then night vision (`uEffects.x`), which scales the
+    // colour until its brightest channel is 1 (full brightness for the grey light), then the
+    // darkness effect's pulse (`uEffects.y`) taken off, then the Brightness option, then the
+    // final mix towards 0.75. Brightness after the ambient light is what lifts the darkest
+    // places, as in vanilla.
+    b = uEffects.z + (1.0f - uEffects.z) * b;
+    b = max(lerp(b, 1.0f, uEffects.x) - uEffects.y, 0.0f);
+    float inverse = 1.0f - b;
+    // The Brightness option (`uLight.w`, Moody 0 to Bright 1): `LightTexture`'s notGamma mix.
+    b = lerp(b, 1.0f - inverse * inverse * inverse * inverse, uLight.w);
+    b = lerp(b, 0.75f, 0.04f);
+    vColor = float4(aColor.rgb * b, aColor.a);
+    vTexcoord = aTexcoord;
+    vFog = saturate((length(p) - uLight.y) / (uLight.z - uLight.y));
+}

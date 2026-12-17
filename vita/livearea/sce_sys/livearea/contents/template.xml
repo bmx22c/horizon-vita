@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<livearea style="psmobile" format-ver="01.00" content-rev="5">
+  <livearea-background>
+    <image>bg.png</image>
+  </livearea-background>
+  <gate>
+    <startup-image>startup.png</startup-image>
+  </gate>
+  <!-- The account button: starts or resumes Horizon with the LiveArea parameter "-account"
+       (`psla:`, as ONEMenu's and EasyVPK's buttons; `psgm:play?...&param=` did nothing), which
+       signs in or out
+       (crates/horizon-client/src/game/runtime/vita_account.rs). The game relabels it "Sign In"
+       or "Sign Out" (signin.png, signout.png) once it has run. -->
+  <frame id="frame3">
+    <liveitem>
+      <target>psla:-account</target>
+      <image valign="bottom" origin="frame" align="left" image-align="left" image-valign="bottom" width="200" height="62" x="-209">account.png</image>
+    </liveitem>
+  </frame>
+</livearea>

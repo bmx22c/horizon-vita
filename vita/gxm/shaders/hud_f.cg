@@ -1,0 +1,9 @@
+// Atlas texel times vertex colour, in half (mediump): the target is 8-bit, half runs at twice
+// float's rate on the SGX, and the overlay covers much of the screen, so this is fill-rate work.
+half4 main(
+    float2 vTexcoord : TEXCOORD0,
+    half4 vColor : COLOR,
+    uniform sampler2D uTexture) : COLOR
+{
+    return half4(tex2D(uTexture, vTexcoord)) * vColor;
+}

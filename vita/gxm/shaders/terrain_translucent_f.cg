@@ -1,0 +1,12 @@
+// Translucent terrain (water, stained glass, ice): blended over what is behind, depth tested but
+// not written.
+half4 main(
+    float2 vTexcoord : TEXCOORD0,
+    half4 vColor : COLOR,
+    float vFog : TEXCOORD1,
+    uniform sampler2D uTexture,
+    uniform half4 uFogColor) : COLOR
+{
+    half4 c = half4(tex2D(uTexture, vTexcoord)) * vColor;
+    return half4(lerp(c.rgb, uFogColor.rgb, half(vFog)), c.a);
+}

@@ -1,0 +1,61 @@
+thread 'opt 3y5b8oi3kamx82seki9pm17v3' panicked at /rustc-dev/0ef1bc386059596dada8fb65b50425aab2ea637a/compiler/rustc_codegen_ssa/src/back/write.rs:855:21:
+Error writing pre-lto-bitcode file `/home/bmx22c/vita-tools/target-pc/fast/incremental/horizon_client_lib-32cwu60eagv4e/s-hovu3f6qcq-11hlhpp-working/3y5b8oi3kamx82seki9pm17v3.pre-lto.bc`: No space left on device (os error 28)
+stack backtrace:
+   0:     0x7a0477f67075 - <std[c60ef17cbf7de79f]::backtrace::Backtrace>::create
+   1:     0x7a0477f66fc5 - <std[c60ef17cbf7de79f]::backtrace::Backtrace>::force_capture
+   2:     0x7a0476c921c1 - std[c60ef17cbf7de79f]::panicking::update_hook::<alloc[2a0ada2ddd1fabff]::boxed::Box<rustc_driver_impl[948176d47fdf990a]::install_ice_hook::{closure#1}>>::{closure#0}
+   3:     0x7a0477f7ced2 - std[c60ef17cbf7de79f]::panicking::panic_with_hook
+   4:     0x7a0477f5b022 - std[c60ef17cbf7de79f]::panicking::panic_handler::{closure#0}
+   5:     0x7a0477f52bd9 - std[c60ef17cbf7de79f]::sys::backtrace::__rust_end_short_backtrace::<std[c60ef17cbf7de79f]::panicking::panic_handler::{closure#0}, !>
+   6:     0x7a0477f5cbfd - __rustc[45371133cddedda4]::rust_begin_unwind
+   7:     0x7a047494a79c - core[62e902411887be45]::panicking::panic_fmt
+   8:     0x7a047983f189 - std[c60ef17cbf7de79f]::sys::backtrace::__rust_begin_short_backtrace::<rustc_codegen_ssa[3ced9118c87b63fa]::back::write::spawn_work<rustc_codegen_llvm[35dd0b89995e36fa]::back::llvm_backend::LlvmCodegenBackend>::{closure#0}, ()>
+   9:     0x7a047983e5ab - <std[c60ef17cbf7de79f]::thread::lifecycle::spawn_unchecked<rustc_codegen_ssa[3ced9118c87b63fa]::back::write::spawn_work<rustc_codegen_llvm[35dd0b89995e36fa]::back::llvm_backend::LlvmCodegenBackend>::{closure#0}, ()>::{closure#1} as core[62e902411887be45]::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}
+  10:     0x7a0479837d6d - <std[c60ef17cbf7de79f]::sys::thread::unix::Thread>::new::thread_start
+  11:     0x7a04728a3dba - start_thread
+                               at ./nptl/pthread_create.c:454:8
+  12:     0x7a047293758c - __GI___clone3
+                               at ./misc/../sysdeps/unix/sysv/linux/x86_64/clone3.S:78:0
+  13:                0x0 - <unknown>
+
+
+rustc version: 1.100.0 (0ef1bc386 2026-11-09)
+platform: x86_64-unknown-linux-gnuthread 'opt efwojpv9erszovtnlu3q41l6t' panicked at /rustc-dev/0ef1bc386059596dada8fb65b50425aab2ea637a/compiler/rustc_codegen_ssa/src/back/write.rs:855:21:
+Error writing pre-lto-bitcode file `/home/bmx22c/vita-tools/target-pc/fast/incremental/horizon_client_lib-32cwu60eagv4e/s-hovu3f6qcq-11hlhpp-working/efwojpv9erszovtnlu3q41l6t.pre-lto.bc`: No space left on device (os error 28)
+stack backtrace:
+   0:     0x7a0477f67075 - <std[c60ef17cbf7de79f]::backtrace::Backtrace>::create
+   1:     0x7a0477f66fc5 - <std[c60ef17cbf7de79f]::backtrace::Backtrace>::force_capture
+   2:     0x7a0476c921c1 - std[c60ef17cbf7de79f]::panicking::update_hook::<alloc[2a0ada2ddd1fabff]::boxed::Box<rustc_driver_impl[948176d47fdf990a]::install_ice_hook::{closure#1}>>::{closure#0}
+   3:     0x7a0477f7ced2 - std[c60ef17cbf7de79f]::panicking::panic_with_hook
+   4:     0x7a0477f5b022 - std[c60ef17cbf7de79f]::panicking::panic_handler::{closure#0}
+   5:     0x7a0477f52bd9 - std[c60ef17cbf7de79f]::sys::backtrace::__rust_end_short_backtrace::<std[c60ef17cbf7de79f]::panicking::panic_handler::{closure#0}, !>
+   6:     0x7a0477f5cbfd - __rustc[45371133cddedda4]::rust_begin_unwind
+   7:     0x7a047494a79c - core[62e902411887be45]::panicking::panic_fmt
+   8:     0x7a047983f189 - std[c60ef17cbf7de79f]::sys::backtrace::__rust_begin_short_backtrace::<rustc_codegen_ssa[3ced9118c87b63fa]::back::write::spawn_work<rustc_codegen_llvm[35dd0b89995e36fa]::back::llvm_backend::LlvmCodegenBackend>::{closure#0}, ()>
+   9:     0x7a047983e5ab - <std[c60ef17cbf7de79f]::thread::lifecycle::spawn_unchecked<rustc_codegen_ssa[3ced9118c87b63fa]::back::write::spawn_work<rustc_codegen_llvm[35dd0b89995e36fa]::back::llvm_backend::LlvmCodegenBackend>::{closure#0}, ()>::{closure#1} as core[62e902411887be45]::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}
+  10:     0x7a0479837d6d - <std[c60ef17cbf7de79f]::sys::thread::unix::Thread>::new::thread_start
+  11:     0x7a04728a3dba - start_thread
+                               at ./nptl/pthread_create.c:454:8
+  12:     0x7a047293758c - __GI___clone3
+                               at ./misc/../sysdeps/unix/sysv/linux/x86_64/clone3.S:78:0
+  13:                0x0 - <unknown>
+thread 'coordinator' panicked at /rustc-dev/0ef1bc386059596dada8fb65b50425aab2ea637a/compiler/rustc_codegen_ssa/src/back/write.rs:1720:29:
+worker thread panicked
+stack backtrace:
+   0:     0x7a0477f67075 - <std[c60ef17cbf7de79f]::backtrace::Backtrace>::create
+   1:     0x7a0477f66fc5 - <std[c60ef17cbf7de79f]::backtrace::Backtrace>::force_capture
+   2:     0x7a0476c921c1 - std[c60ef17cbf7de79f]::panicking::update_hook::<alloc[2a0ada2ddd1fabff]::boxed::Box<rustc_driver_impl[948176d47fdf990a]::install_ice_hook::{closure#1}>>::{closure#0}
+   3:     0x7a0477f7ced2 - std[c60ef17cbf7de79f]::panicking::panic_with_hook
+   4:     0x7a0477af4174 - std[c60ef17cbf7de79f]::panicking::begin_panic::<alloc[2a0ada2ddd1fabff]::string::String>::{closure#0}
+   5:     0x7a0477af2cd6 - std[c60ef17cbf7de79f]::sys::backtrace::__rust_end_short_backtrace::<std[c60ef17cbf7de79f]::panicking::begin_panic<alloc[2a0ada2ddd1fabff]::string::String>::{closure#0}, !>
+   6:     0x7a0477af2cc3 - std[c60ef17cbf7de79f]::panicking::begin_panic::<alloc[2a0ada2ddd1fabff]::string::String>
+   7:     0x7a0474066df7 - rustc_span[eb05c4c4297a9975]::macros::bug_impl
+   8:     0x7a0479844236 - rustc_codegen_ssa[3ced9118c87b63fa]::back::write::start_executing_work::<rustc_codegen_llvm[35dd0b89995e36fa]::back::llvm_backend::LlvmCodegenBackend>::{closure#4}
+   9:     0x7a047984250f - std[c60ef17cbf7de79f]::sys::backtrace::__rust_begin_short_backtrace::<rustc_codegen_ssa[3ced9118c87b63fa]::back::write::start_executing_work<rustc_codegen_llvm[35dd0b89995e36fa]::back::llvm_backend::LlvmCodegenBackend>::{closure#4}, core[62e902411887be45]::result::Result<rustc_codegen_ssa[3ced9118c87b63fa]::back::write::MaybeLtoModules<rustc_codegen_llvm[35dd0b89995e36fa]::back::llvm_backend::LlvmCodegenBackend>, ()>>
+  10:     0x7a047983cf81 - <std[c60ef17cbf7de79f]::thread::lifecycle::spawn_unchecked<rustc_codegen_ssa[3ced9118c87b63fa]::back::write::start_executing_work<rustc_codegen_llvm[35dd0b89995e36fa]::back::llvm_backend::LlvmCodegenBackend>::{closure#4}, core[62e902411887be45]::result::Result<rustc_codegen_ssa[3ced9118c87b63fa]::back::write::MaybeLtoModules<rustc_codegen_llvm[35dd0b89995e36fa]::back::llvm_backend::LlvmCodegenBackend>, ()>>::{closure#1} as core[62e902411887be45]::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}
+  11:     0x7a0479837d6d - <std[c60ef17cbf7de79f]::sys::thread::unix::Thread>::new::thread_start
+  12:     0x7a04728a3dba - start_thread
+                               at ./nptl/pthread_create.c:454:8
+  13:     0x7a047293758c - __GI___clone3
+                               at ./misc/../sysdeps/unix/sysv/linux/x86_64/clone3.S:78:0
+  14:                0x0 - <unknown>

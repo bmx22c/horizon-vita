@@ -1,0 +1,12 @@
+// Legacy Gamma's pass: a quad over the screen carrying the finished frame's texture coordinates.
+// Position and coordinates float: 960 texels across need more than half's 11-bit mantissa to land
+// each pixel on its own texel.
+void main(
+    float2 aPosition,
+    float2 aTexcoord,
+    out float4 vPosition : POSITION,
+    out float2 vTexcoord : TEXCOORD0)
+{
+    vPosition = float4(aPosition, 0.0f, 1.0f);
+    vTexcoord = aTexcoord;
+}

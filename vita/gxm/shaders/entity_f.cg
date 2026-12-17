@@ -1,0 +1,17 @@
+// Entities and the hand: the cut-out terrain's alpha test at 0.5 (`terrain_cutout_f.cg`), with
+// the overlay `entity_v.cg` worked out added before the fog.
+half4 main(
+    float2 vTexcoord : TEXCOORD0,
+    half4 vColor : COLOR,
+    float vFog : TEXCOORD1,
+    half3 vOverlay : TEXCOORD2,
+    uniform sampler2D uTexture,
+    uniform half4 uFogColor) : COLOR
+{
+    half4 tex = half4(tex2D(uTexture, vTexcoord));
+    half4 c = tex * vColor;
+    if (c.a < 0.5h)
+        discard;
+    half3 rgb = c.rgb + vOverlay;
+    return half4(lerp(rgb, uFogColor.rgb, half(vFog)), 1.0h);
+}

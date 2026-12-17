@@ -1,0 +1,9 @@
+// Far terrain: the lit colour, fogged; opaque, no discard, so the tile's hidden-surface removal
+// keeps working.
+half4 main(
+    half4 vColor : COLOR,
+    float vFog : TEXCOORD1,
+    uniform half4 uFogColor) : COLOR
+{
+    return half4(lerp(vColor.rgb, uFogColor.rgb, half(vFog)), 1.0h);
+}

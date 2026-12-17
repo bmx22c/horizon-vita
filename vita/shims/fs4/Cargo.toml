@@ -1,0 +1,10 @@
+[package]
+name = "horizon-vita-fs4"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "PS Vita stand-in for the fs4 calls Horizon makes: free and total space are not read yet"
+
+[lints]
+workspace = true

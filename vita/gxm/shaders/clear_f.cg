@@ -1,0 +1,6 @@
+// Clear colour. half (mediump) is ample for an 8-bit colour and runs at twice float's rate on the
+// SGX's USSE; the uniform stays float because sceGxmSetUniformDataF writes floats.
+half4 main(uniform float4 uColor) : COLOR
+{
+    return half4(uColor);
+}

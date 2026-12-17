@@ -1,0 +1,58 @@
+// End portals and gateways (`rendertype_end_portal`, vanilla's `end_portal.fsh`): `end_sky.png`
+// projected on the screen times the colour table's first row, then `end_portal.png` fifteen
+// times over it (sixteen for a gateway), each layer projected on the screen, scaled, turned and
+// drifting with the game time (`end_portal_layer`), times its row of the table. Both textures are
+// sprites of the atlas, repeated by hand within their rectangles.
+// - vScreen: the clip position. uPortal.x: GameTime (the day's ticks over 24000), .y: layers.
+// - uSkyRect, uPortalRect: the two sprites' places in the atlas (u0, v0, u1, v1).
+float3 sprite(sampler2D atlas, float4 rect, float2 at)
+{
+    return tex2D(atlas, rect.xy + frac(at) * (rect.zw - rect.xy)).rgb;
+}
+
+float2 layer(float2 base, float l, float time)
+{
+    // end_portal_layer: translate (17 / l, (2 + l / 1.5) * time * 1.5), then turn and scale.
+    float2 moved = base + float2(17.0f / l, (2.0f + l / 1.5f) * (time * 1.5f));
+    float angle = radians((l * l * 4321.0f + l * 9.0f) * 2.0f);
+    float s = sin(angle);
+    float c = cos(angle);
+    float scale = (4.5f - l / 4.0f) * 2.0f;
+    return float2(c * moved.x - s * moved.y, s * moved.x + c * moved.y) * scale;
+}
+
+half4 main(
+    float4 vScreen : TEXCOORD3,
+    float vFog : TEXCOORD1,
+    uniform sampler2D uTexture,
+    uniform float4 uPortal,
+    uniform float4 uSkyRect,
+    uniform float4 uPortalRect,
+    uniform half4 uFogColor) : COLOR
+{
+    // projection_from_position; the layers then take SCALE_TRANSLATE.
+    float2 screen = vScreen.xy / vScreen.w * 0.5f + 0.5f;
+    float2 base = screen * 0.5f + 0.25f;
+    float time = uPortal.x;
+    float4 p = uPortalRect;
+    float3 colour = sprite(uTexture, uSkyRect, screen) * float3(0.022087f, 0.098399f, 0.110818f);
+    colour += sprite(uTexture, p, layer(base, 1.0f, time)) * float3(0.022087f, 0.098399f, 0.110818f);
+    colour += sprite(uTexture, p, layer(base, 2.0f, time)) * float3(0.011892f, 0.095924f, 0.089485f);
+    colour += sprite(uTexture, p, layer(base, 3.0f, time)) * float3(0.027636f, 0.101689f, 0.100326f);
+    colour += sprite(uTexture, p, layer(base, 4.0f, time)) * float3(0.046564f, 0.109883f, 0.114838f);
+    colour += sprite(uTexture, p, layer(base, 5.0f, time)) * float3(0.064901f, 0.117696f, 0.097189f);
+    colour += sprite(uTexture, p, layer(base, 6.0f, time)) * float3(0.063761f, 0.086895f, 0.123646f);
+    colour += sprite(uTexture, p, layer(base, 7.0f, time)) * float3(0.084817f, 0.111994f, 0.166380f);
+    colour += sprite(uTexture, p, layer(base, 8.0f, time)) * float3(0.097489f, 0.154120f, 0.091064f);
+    colour += sprite(uTexture, p, layer(base, 9.0f, time)) * float3(0.106152f, 0.131144f, 0.195191f);
+    colour += sprite(uTexture, p, layer(base, 10.0f, time)) * float3(0.097721f, 0.110188f, 0.187229f);
+    colour += sprite(uTexture, p, layer(base, 11.0f, time)) * float3(0.133516f, 0.138278f, 0.148582f);
+    colour += sprite(uTexture, p, layer(base, 12.0f, time)) * float3(0.070006f, 0.243332f, 0.235792f);
+    colour += sprite(uTexture, p, layer(base, 13.0f, time)) * float3(0.196766f, 0.142899f, 0.214696f);
+    colour += sprite(uTexture, p, layer(base, 14.0f, time)) * float3(0.047281f, 0.315338f, 0.321970f);
+    colour += sprite(uTexture, p, layer(base, 15.0f, time)) * float3(0.204675f, 0.390010f, 0.302066f);
+    // A gateway draws a sixteenth layer.
+    colour += sprite(uTexture, p, layer(base, 16.0f, time)) * float3(0.080955f, 0.314821f, 0.661491f)
+        * step(15.5f, uPortal.y);
+    return half4(lerp(half3(colour), uFogColor.rgb, half(vFog)), 1.0h);
+}

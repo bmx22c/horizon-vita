@@ -1,0 +1,13 @@
+// The glowing entities' outline: the team colour, flat, where the entity's texture is solid
+// (`entity_f.cg`'s cut-out test at 0.5, so a model's holes stay holes). Drawn once into the
+// stencil alone, then shifted around it (`outline_v.cg`).
+half4 main(
+    float2 vTexcoord : TEXCOORD0,
+    half4 vColor : COLOR,
+    uniform sampler2D uTexture) : COLOR
+{
+    half a = half(tex2D(uTexture, vTexcoord).a) * vColor.a;
+    if (a < 0.5h)
+        discard;
+    return half4(vColor.rgb, 1.0h);
+}

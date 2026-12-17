@@ -1,0 +1,27 @@
+[package]
+name = "horizon-vita-sender"
+version = "0.1.0"
+edition = "2021"
+description = "Sends the prepared files a PS Vita can't make from this computer to Horizon on the console, over Wi-Fi"
+publish = false
+
+# Its own workspace, as the launcher's: a small program of its own with its own lock file.
+[workspace]
+
+[dependencies]
+dirs = "6"
+eframe = { version = "0.33", default-features = false, features = ["default_fonts", "wgpu", "wayland", "x11"] }
+rfd = "0.15"
+serde_json = "1"
+sha2 = "0.10"
+# The renderer eframe draws with, and the graphics it may use: Vulkan, DirectX 12, else OpenGL.
+wgpu = { version = "27", default-features = false, features = ["dx12", "gles", "std", "vulkan", "wgsl"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true

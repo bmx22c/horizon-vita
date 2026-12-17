@@ -1,0 +1,6 @@
+// Clear: a quad covering the screen at the far plane. The position is float (highp), though four
+// corners at +-1 need little; it is the cheapest choice that is always exact.
+void main(float2 aPosition, out float4 vPosition : POSITION)
+{
+    vPosition = float4(aPosition, 1.0f, 1.0f);
+}

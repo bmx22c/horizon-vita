@@ -1,0 +1,9 @@
+// The breaking cracks (`rendertype_crumbling`, `Blend::Multiply`): the destroy-stage texel, unlit
+// and unfogged. Its transparent texels become mid grey, which the multiply leaves as it is.
+half4 main(
+    float2 vTexcoord : TEXCOORD0,
+    uniform sampler2D uTexture) : COLOR
+{
+    half4 c = half4(tex2D(uTexture, vTexcoord));
+    return half4(lerp(half3(0.5h, 0.5h, 0.5h), c.rgb, c.a), 1.0h);
+}

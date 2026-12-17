@@ -1,0 +1,14 @@
+// Sky: a quad over the screen at the far plane, each corner's view ray from the inverse of the
+// camera's (rotation-only) view-projection. The ray isn't divided by w: the clip-space corners are
+// a linear function of the screen, so the varying interpolates exactly, and the fragment only
+// needs its direction.
+void main(
+    float2 aPosition,
+    uniform float4x4 uInverse,
+    out float4 vPosition : POSITION,
+    out float3 vRay : TEXCOORD0)
+{
+    vPosition = float4(aPosition, 1.0f, 1.0f);
+    // Column-major from glam, read as its transpose: the row-vector product (see terrain_v).
+    vRay = mul(float4(aPosition, 1.0f, 1.0f), uInverse).xyz;
+}

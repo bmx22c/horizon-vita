@@ -1,0 +1,24 @@
+[package]
+name = "horizon-vita-gxm"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "Horizon's PS Vita graphics foundation over sceGxm: display, VMEM heap, Cg shaders, pipelines, textures. Empty off the Vita."
+
+[target.'cfg(target_os = "vita")'.dependencies]
+vitasdk-sys = { version = "0.3.3", features = [
+    "SceCtrl_stub",
+    "SceDisplay_stub",
+    "SceGxm_stub",
+    "SceIofilemgr_stub",
+    "SceKernelModulemgr_stub",
+    "SceKernelThreadMgr_stub",
+    "SceLibKernel_stub",
+    "SceShaccCg_stub",
+    "SceSysmem_stub",
+    "SceTouch_stub",
+] }
+
+[lints]
+workspace = true

@@ -1,0 +1,22 @@
+// Textured, vertex-coloured geometry (the bring-up cube now; UI and terrain build on it).
+// - Position and the matrix: float (highp). Terrain hundreds of blocks away still needs sub-pixel
+//   accuracy after projection.
+// - Texture coordinates: float, interpolated at full precision (TEXCOORD0). The block atlas is up to
+//   2048 texels wide, where half's 11-bit mantissa can no longer tell neighbouring texels apart;
+//   UI-only pipelines can use TEXCOORD0_HALF instead.
+// - Colour: 8 bits per channel in the vertex (U8N), interpolated through COLOR.
+void main(
+    float3 aPosition,
+    float2 aTexcoord,
+    float4 aColor,
+    uniform float4x4 uMvp,
+    out float4 vPosition : POSITION,
+    out float2 vTexcoord : TEXCOORD0,
+    out float4 vColor : COLOR)
+{
+    // uMvp arrives column-major (glam's layout): Cg reads it as its transpose, so the row-vector
+    // product below is the usual matrix * column vector.
+    vPosition = mul(float4(aPosition, 1.0f), uMvp);
+    vTexcoord = aTexcoord;
+    vColor = aColor;
+}

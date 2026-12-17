@@ -1,0 +1,10 @@
+// Texture times vertex colour. Arithmetic in half (mediump): the result is written to an 8-bit
+// target, so float would cost twice the ALU for no visible difference. The sample itself is read at
+// the texture's own precision.
+half4 main(
+    float2 vTexcoord : TEXCOORD0,
+    half4 vColor : COLOR,
+    uniform sampler2D uTexture) : COLOR
+{
+    return half4(tex2D(uTexture, vTexcoord)) * vColor;
+}

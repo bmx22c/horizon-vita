@@ -1,0 +1,14 @@
+// Cut-out terrain (leaves, plants, glass panes): vanilla's alpha test at 0.5. `discard` defeats the
+// tile's hidden-surface removal for these fragments, so only quads with holes come here.
+half4 main(
+    float2 vTexcoord : TEXCOORD0,
+    half4 vColor : COLOR,
+    float vFog : TEXCOORD1,
+    uniform sampler2D uTexture,
+    uniform half4 uFogColor) : COLOR
+{
+    half4 c = half4(tex2D(uTexture, vTexcoord)) * vColor;
+    if (c.a < 0.5h)
+        discard;
+    return half4(lerp(c.rgb, uFogColor.rgb, half(vFog)), 1.0h);
+}

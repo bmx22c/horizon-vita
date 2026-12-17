@@ -1,0 +1,11 @@
+// The crosshair (`Blend::Invert`): atlas texel times vertex colour with its alpha premultiplied, so
+// a transparent texel adds nothing to the inverting blend and leaves the colour behind as it is
+// (vanilla discards those fragments; `discard` would cost the tile its hidden-surface removal).
+half4 main(
+    float2 vTexcoord : TEXCOORD0,
+    half4 vColor : COLOR,
+    uniform sampler2D uTexture) : COLOR
+{
+    half4 c = half4(tex2D(uTexture, vTexcoord)) * vColor;
+    return half4(c.rgb * c.a, c.a);
+}

@@ -1,0 +1,15 @@
+// Additive entity quads (`RenderTypes.eyes`, the dragon's death rays, additive particles): the
+// textured colour times its alpha, added to what is behind (`Blend::Add`), fading out in the fog.
+// A texel with no alpha adds nothing.
+half4 main(
+    float2 vTexcoord : TEXCOORD0,
+    half4 vColor : COLOR,
+    float vFog : TEXCOORD1,
+    uniform sampler2D uTexture) : COLOR
+{
+    half4 c = half4(tex2D(uTexture, vTexcoord)) * vColor;
+    if (c.a < 0.004h)
+        discard;
+    // Light added in the fog fades to nothing rather than to the fog's colour.
+    return half4(c.rgb * (c.a * (1.0h - half(vFog))), 1.0h);
+}

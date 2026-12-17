@@ -1,0 +1,18 @@
+// Translucent entity quads (`RenderTypes.entityTranslucent`, `breezeWind`: the render types vanilla
+// gives an `OitPipelineSet`, tagged `OIT_ENTITY`): wind charges, experience orbs, slimes' shells,
+// translucent items. `entity_f.cg`'s colour and overlay, blended by their alpha (`Blend::Alpha`)
+// rather than cut at 0.5, after the translucent terrain.
+half4 main(
+    float2 vTexcoord : TEXCOORD0,
+    half4 vColor : COLOR,
+    float vFog : TEXCOORD1,
+    half3 vOverlay : TEXCOORD2,
+    uniform sampler2D uTexture,
+    uniform half4 uFogColor) : COLOR
+{
+    half4 c = half4(tex2D(uTexture, vTexcoord)) * vColor;
+    if (c.a < 0.004h)
+        discard;
+    half3 rgb = c.rgb + vOverlay;
+    return half4(lerp(rgb, uFogColor.rgb, half(vFog)), c.a);
+}

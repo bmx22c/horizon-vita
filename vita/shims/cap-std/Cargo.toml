@@ -1,0 +1,13 @@
+[package]
+name = "horizon-vita-cap-std"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "PS Vita stand-in for the cap-std calls Horizon makes: directories confine paths by name, as the Vita's newlib has no *at calls"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true

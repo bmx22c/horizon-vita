@@ -1,0 +1,29 @@
+// Far terrain (`vita_far`): `terrain_v.cg` with positions at 1/32 block from the tile's corner, so a
+// tile's 256 blocks and the world's height fit in 16 bits, and no texture: the colour is the block's
+// map colour times its side's shade. The light and the fog are the terrain's.
+void main(
+    float4 aPosition,
+    float4 aColor,
+    uniform float4x4 uMatrix,
+    uniform float3 uOffset,
+    uniform float4 uLight,
+    uniform float4 uEffects,
+    out float4 vPosition : POSITION,
+    out float4 vColor : COLOR,
+    out float vFog : TEXCOORD1)
+{
+    float3 p = aPosition.xyz * (1.0f / 32.0f) + uOffset;
+    vPosition = mul(float4(p, 1.0f), uMatrix);
+    float skySum = floor(aPosition.w * (1.0f / 64.0f));
+    float sky = skySum * 0.25f;
+    float block = (aPosition.w - skySum * 64.0f) * 0.25f;
+    float level = max(max(sky - uLight.x, 0.0f), block) * (1.0f / 15.0f);
+    float b = level / (4.0f - 3.0f * level);
+    b = uEffects.z + (1.0f - uEffects.z) * b;
+    b = max(lerp(b, 1.0f, uEffects.x) - uEffects.y, 0.0f);
+    float inverse = 1.0f - b;
+    b = lerp(b, 1.0f - inverse * inverse * inverse * inverse, uLight.w);
+    b = lerp(b, 0.75f, 0.04f);
+    vColor = float4(aColor.rgb * b, aColor.a);
+    vFog = saturate((length(p) - uLight.y) / (uLight.z - uLight.y));
+}

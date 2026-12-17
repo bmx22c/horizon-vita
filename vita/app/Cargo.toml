@@ -1,0 +1,41 @@
+# Horizon on the PS Vita. Its own workspace, like launcher/: it builds for
+# armv7-sony-vita-newlibeabihf (and on the PC for comparison runs), never as part of the game workspace.
+[package]
+name = "horizon-vita"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "Horizon's PS Vita front end; today the hardware probe that measures the console against the PC"
+
+[workspace]
+
+[dependencies]
+horizon-core = { path = "../../crates/horizon-core" }
+
+[target.'cfg(target_os = "vita")'.dependencies]
+horizon-vita-gxm = { path = "../gxm" }
+vitasdk-sys = { version = "0.3.3", features = [
+    "SceAppMgr_stub",
+    "SceCtrl_stub",
+    "SceDisplay_stub",
+    "SceKernelThreadMgr_stub",
+    "SceLibKernel_stub",
+    "ScePower_stub",
+    "SceSysmem_stub",
+] }
+
+[[bin]]
+name = "horizon-vita"
+path = "src/main.rs"
+
+[[bin]]
+name = "gxm-bringup"
+path = "src/bin/gxm_bringup.rs"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+debug = 1
